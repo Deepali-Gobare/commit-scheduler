@@ -4,35 +4,84 @@ pipeline {
         label 'vinod'
     }
 
+    parameters {
+
+        choice(
+            name: 'TARGET_JOB',
+            choices: ['DjangoCICD', 'demoCICD'],
+            description: 'Select downstream job to trigger'
+        )
+
+        string(
+            name: 'BRANCH_NAME',
+            defaultValue: 'main',
+            description: 'Branch to monitor'
+        )
+
+        booleanParam(
+            name: 'TRIGGER_BUILD',
+            defaultValue: true,
+            description: 'Trigger downstream build'
+        )
+    }
+
+    environment {
+
+        PROJECT_NAME = "CommitScheduler"
+
+        REPO_URL = "https://github.com/Deepali-Gobare/django-notes-app.git"
+
+    }
+
     stages {
 
         stage('Scheduler Started') {
 
             steps {
 
-                echo "=================================="
+                echo "====================================="
                 echo "Commit Scheduler Started"
-                echo "=================================="
+                echo "====================================="
 
             }
         }
 
-        stage('Environment Information') {
+        stage('Job Information') {
 
             steps {
 
-                echo "Job Name: ${env.JOB_NAME}"
-                echo "Build Number: ${env.BUILD_NUMBER}"
-                echo "Workspace: ${env.WORKSPACE}"
+                echo "Job Name      : ${env.JOB_NAME}"
+                echo "Build Number  : ${env.BUILD_NUMBER}"
+                echo "Workspace     : ${env.WORKSPACE}"
+
+                echo "Selected Job  : ${params.TARGET_JOB}"
+                echo "Branch        : ${params.BRANCH_NAME}"
 
             }
         }
 
-        stage('Scheduler Validation') {
+        stage('Repository Information') {
 
             steps {
 
-                echo "Scheduler is working successfully"
+                echo "Repository URL : ${env.REPO_URL}"
+
+            }
+        }
+
+        stage('Trigger Downstream Job') {
+
+            when {
+                expression {
+                    return params.TRIGGER_BUILD == true
+                }
+            }
+
+            steps {
+
+                echo "Triggering downstream job: ${params.TARGET_JOB}"
+
+                build job: params.TARGET_JOB
 
             }
         }
