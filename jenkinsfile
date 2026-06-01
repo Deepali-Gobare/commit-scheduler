@@ -1,0 +1,61 @@
+pipeline {
+
+    agent {
+        label 'vinod'
+    }
+
+    stages {
+
+        stage('Scheduler Started') {
+
+            steps {
+
+                echo "=================================="
+                echo "Commit Scheduler Started"
+                echo "=================================="
+
+            }
+        }
+
+        stage('Environment Information') {
+
+            steps {
+
+                echo "Job Name: ${env.JOB_NAME}"
+                echo "Build Number: ${env.BUILD_NUMBER}"
+                echo "Workspace: ${env.WORKSPACE}"
+
+            }
+        }
+
+        stage('Scheduler Validation') {
+
+            steps {
+
+                echo "Scheduler is working successfully"
+
+            }
+        }
+    }
+
+    post {
+
+        success {
+
+            echo "Commit Scheduler Completed Successfully"
+
+        }
+
+        failure {
+
+            echo "Commit Scheduler Failed"
+
+        }
+
+        always {
+
+            echo "Pipeline Execution Finished"
+
+        }
+    }
+}
